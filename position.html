@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trade Risk Card — Position Size &amp; Exit Plan Calculator</title>
+<meta name="description" content="Free trade risk card: enter capital, entry price and ATR to get shares to buy, stop loss, risk amount and three profit targets. Fast, private, runs in your browser.">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
+<meta name="googlebot" content="index,follow">
+<meta name="author" content="Trade Risk Card">
+<meta name="keywords" content="position size calculator, stop loss calculator, ATR stop loss, risk reward calculator, swing trading calculator, trade risk management">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4338ca" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<meta name="application-name" content="Trade Risk Card">
+<meta name="apple-mobile-web-app-title" content="Trade Risk Card">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- Social sharing -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trade Risk Card">
+<meta property="og:title" content="Trade Risk Card — Position Size &amp; Exit Plan Calculator">
+<meta property="og:description" content="Enter capital, entry price and ATR. Get shares to buy, stop loss and three profit targets — in the order you use them.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Trade Risk Card — Position Size &amp; Exit Plan Calculator">
+<meta name="twitter:description" content="Enter capital, entry price and ATR. Get shares to buy, stop loss and three profit targets — in the order you use them.">
+
+<!-- Canonical + og:url: uncomment and replace with your live address before publishing -->
+<!-- <link rel="canonical" href="https://your-domain.com/trade-risk-card/"> -->
+<!-- <meta property="og:url" content="https://your-domain.com/trade-risk-card/"> -->
+
+<!-- Inline icon: no extra request, no 404 for /favicon.ico -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%234338ca'/%3E%3Cpath%20d='M7%2022l6-7%204%204%208-10'%20fill='none'%20stroke='%23fff'%20stroke-width='3'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<!-- Structured data for Google -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Trade Risk Card",
+  "description": "A position size and exit plan calculator for stock trades. Enter total capital, entry price and ATR to get shares to buy, stop loss, risk amount and three profit targets.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any modern web browser",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "en",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Position size calculator",
+    "ATR stop loss calculator",
+    "Risk budget and max loss",
+    "Three profit targets with risk-reward multiples",
+    "Light and dark theme",
+    "Runs entirely in the browser"
+  ]
+}
+</script>
+
+<style>
+:root{
+  color-scheme:light;
+  --card:#ffffff;
+  --soft:#f4f6fb;
+  --field:#f7f9fd;
+  --ink:#0f1a30;
+  --mute:#5e6b84;
+  --line:#e2e8f2;
+  --brand:#4f46e5;
+  --chip:#4f46e5;
+  --entry:#1d4ed8;
+  --loss:#be123c;
+  --gain:#047857;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --card:#0f1930;
+    --soft:#0b1426;
+    --field:#0a1222;
+    --ink:#e8eefb;
+    --mute:#93a1bb;
+    --line:#223053;
+    --brand:#8b8cf9;
+    --chip:#5b5cf0;
+    --entry:#7aa8ff;
+    --loss:#ff8da1;
+    --gain:#4adea0;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:30px 14px 48px;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px;
+  line-height:1.45;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  background:#0b1120;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:-20%;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 22% 22%,#6366f1 0%,transparent 48%),
+    radial-gradient(circle at 78% 28%,#db2777 0%,transparent 46%),
+    radial-gradient(circle at 62% 82%,#0891b2 0%,transparent 48%);
+  opacity:.55;
+  animation:drift 22s ease-in-out infinite alternate;
+}
+@keyframes drift{to{transform:translate3d(3%,2%,0) scale(1.06)}}
+main{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:480px;
+  background:var(--card);
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 30px 70px -20px rgba(2,6,23,.75),0 0 0 1px rgba(255,255,255,.07);
+}
+h1,h2,p,ul{margin:0}
+header{
+  position:relative;
+  padding:24px 22px 22px;
+  color:#fff;
+  background:linear-gradient(120deg,#4338ca,#7c3aed 48%,#0e7490);
+  background-size:200% 200%;
+  animation:sheen 12s ease infinite;
+}
+header::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.22),transparent 55%);
+  pointer-events:none;
+}
+h1{position:relative;z-index:1;font-size:1.5rem;letter-spacing:-.02em}
+header p{position:relative;z-index:1;margin-top:6px;font-size:.88rem;color:#e6e2ff}
+@keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+section{padding:20px 22px;border-top:1px solid var(--line)}
+h2{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-bottom:12px;
+  font-size:1rem;
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+.num{
+  display:inline-grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  flex:none;
+  background:var(--chip);
+  color:#fff;
+  font-size:.72rem;
+  font-weight:800;
+  line-height:1;
+}
+.in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;min-width:0;font-size:.78rem;font-weight:600;color:var(--mute)}
+input{
+  display:block;
+  width:100%;
+  margin-top:6px;
+  padding:11px 10px;
+  font-family:inherit;
+  font-size:1.05rem;
+  font-weight:700;
+  color:var(--ink);
+  background:var(--field);
+  border:2px solid var(--line);
+  border-radius:12px;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+input:focus{
+  outline:none;
+  border-color:var(--brand);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 20%,transparent);
+  transform:translateY(-1px);
+}
+.buy{
+  position:relative;
+  overflow:hidden;
+  border-top:0;
+  color:#fff;
+  background:linear-gradient(140deg,#3b109b 0%,#4338ca 45%,#1d4ed8 100%);
+}
+.buy::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(110% 80% at 100% 0%,rgba(125,211,252,.35),transparent 55%),
+    radial-gradient(80% 60% at 0% 100%,rgba(236,72,153,.28),transparent 60%);
+  pointer-events:none;
+}
+.buy>*{position:relative}
+.buy h2{color:#fff}
+.buy .num{background:rgba(255,255,255,.2)}
+.noscript{
+  margin:0 0 10px;
+  padding:9px 12px;
+  border-radius:10px;
+  background:#fde047;
+  color:#422f00;
+  font-size:.78rem;
+  font-weight:600;
+  text-align:center;
+}
+.qtybox{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 0 4px}
+.qlabel{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c7c4ff}
+#qty{font-size:3.6rem;line-height:1;font-weight:800;letter-spacing:-.04em;color:#fde047;margin:4px 0 2px}
+#exact{font-size:.78rem;color:#d9d6ff;min-height:1.15em}
+#msg{
+  margin-top:10px;
+  padding:8px 12px;
+  border-radius:10px;
+  font-size:.78rem;
+  font-weight:600;
+  text-align:center;
+  background:rgba(255,255,255,.14);
+  color:#fff;
+}
+#msg:empty{display:none}
+#msg.warn{background:#fde047;color:#422f00}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.stat{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.stat .k{display:block;font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#c7c4ff}
+.stat .v{display:block;font-size:1.06rem;font-weight:800;color:#fff;margin-top:1px}
+.hint{margin:-4px 0 12px;font-size:.8rem;line-height:1.5;color:var(--mute)}
+.hint b{color:var(--ink);font-weight:700}
+.lvl{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:12px;
+  align-items:center;
+  padding:11px 13px;
+  margin-bottom:8px;
+  border-radius:12px;
+  border-left:5px solid var(--c);
+  background:var(--soft);
+  background:color-mix(in srgb,var(--c) 11%,transparent);
+  animation:rise .45s ease both;
+}
+.lvl.entry{--c:var(--entry)}
+.lvl.sl{--c:var(--loss)}
+.lvl.t1,.lvl.t2,.lvl.t3{--c:var(--gain)}
+.lvl.t1{animation-delay:.05s}
+.lvl.t2{animation-delay:.1s}
+.lvl.t3{animation-delay:.15s}
+.lvl .who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lvl .name{display:flex;align-items:center;gap:7px;font-size:.93rem;font-weight:700;color:var(--ink)}
+.lvl .desc{font-size:.74rem;line-height:1.35;color:var(--mute)}
+.lvl .tag{
+  font-size:.6rem;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  line-height:1.5;
+  padding:1px 7px;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--c) 32%,transparent);
+  background:color-mix(in srgb,var(--c) 14%,transparent);
+  color:var(--c);
+}
+.lvl .px{text-align:right;flex:none}
+.lvl .px b{display:block;font-size:1.16rem;font-weight:800;line-height:1.15;color:var(--c)}
+.lvl .px .sub{display:block;font-size:.7rem;font-weight:600;color:var(--mute);margin-top:1px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.outcomes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.oc{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft)}
+.oc .k{display:block;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.oc b{display:block;font-size:1.15rem;font-weight:800;margin-top:2px}
+.oc .pct{display:block;font-size:.72rem;color:var(--mute);min-height:1.1em}
+.oc.loss b{color:var(--loss)}
+.oc.gain b{color:var(--gain)}
+.crow{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  padding:7px 0;
+  border-bottom:1px dashed var(--line);
+  font-size:.86rem;
+}
+.crow:last-of-type{border-bottom:0}
+.crow span{color:var(--mute)}
+.crow em{display:block;font-style:normal;font-size:.73rem;opacity:.75;margin-top:1px}
+.crow b{font-weight:800;color:var(--ink);white-space:nowrap}
+.notes{margin-top:14px;padding-left:17px;font-size:.78rem;line-height:1.55;color:var(--mute)}
+.notes li{margin:5px 0}
+.notes li::marker{color:var(--brand)}
+footer{
+  padding:14px 22px 18px;
+  border-top:1px solid var(--line);
+  background:var(--soft);
+  font-size:.72rem;
+  color:var(--mute);
+  text-align:center;
+}
+@media (max-width:420px){
+  body{padding:16px 10px 32px}
+  header{padding:20px 18px}
+  section{padding:18px 16px}
+  footer{padding:12px 16px 16px}
+  #qty{font-size:3.1rem}
+  .lvl{padding:10px 11px;gap:8px}
+  .crow{font-size:.82rem;gap:10px}
+}
+@media (max-width:380px){
+  .in{grid-template-columns:1fr}
+  .stats,.outcomes{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Trade risk card</h1>
+  <p>Position size &amp; exit plan — read it top to bottom.</p>
+</header>
+
+<section aria-labelledby="sec1">
+  <h2 id="sec1"><span class="num">1</span> Enter your numbers</h2>
+  <div class="in">
+    <label>Total capital<input id="total" type="number" inputmode="decimal" min="0" step="any" value="500" autocomplete="off"></label>
+    <label>Entry price<input id="entry" type="number" inputmode="decimal" min="0" step="any" value="10" autocomplete="off"></label>
+    <label>ATR<input id="atr" type="number" inputmode="decimal" min="0" step="any" value="2" autocomplete="off"></label>
+  </div>
+</section>
+
+<section class="buy" aria-labelledby="sec2">
+  <h2 id="sec2"><span class="num">2</span> What to buy</h2>
+  <noscript><p class="noscript">JavaScript is off — turn it on to calculate shares and exit levels.</p></noscript>
+  <div class="qtybox" aria-live="polite">
+    <span class="qlabel">Shares to buy</span>
+    <b id="qty">—</b>
+    <span id="exact"></span>
+  </div>
+  <p id="msg" role="status"></p>
+  <div class="stats">
+    <div class="stat"><span class="k">Buy cost</span><span class="v" id="required">—</span></div>
+    <div class="stat"><span class="k">Risk budget</span><span class="v" id="budget">—</span></div>
+    <div class="stat"><span class="k">Max loss at stop</span><span class="v" id="maxloss">—</span></div>
+    <div class="stat"><span class="k">Risk % of total</span><span class="v" id="riskpct">—</span></div>
+  </div>
+</section>
+
+<section class="exit" aria-labelledby="sec3">
+  <h2 id="sec3"><span class="num">3</span> Where to exit</h2>
+  <p class="hint">Read top to bottom: <b>buy</b> at entry, <b>protect</b> with the stop loss, then <b>take profit</b> at the targets. You can sell part of your shares at each target — if you only have a few shares, pick one target and exit all there.</p>
+
+  <div class="lvl entry">
+    <div class="who">
+      <span class="name">Entry <span class="tag">Buy</span></span>
+      <span class="desc">Buy your shares at this price</span>
+    </div>
+    <div class="px"><b id="e">—</b><span class="sub" id="eSub">per share</span></div>
+  </div>
+
+  <div class="lvl sl">
+    <div class="who">
+      <span class="name">Stop loss <span class="tag">Exit</span></span>
+      <span class="desc">Sell everything if the price falls here — this caps your loss</span>
+    </div>
+    <div class="px"><b id="sl">—</b><span class="sub" id="slSub">per share</span></div>
+  </div>
+
+  <div class="lvl t1">
+    <div class="who">
+      <span class="name">Target 1 <span class="tag">1R</span></span>
+      <span class="desc">Take your first profit here</span>
+    </div>
+    <div class="px"><b id="t1">—</b><span class="sub" id="t1Sub">per share</span></div>
+  </div>
+
+  <div class="lvl t2">
+    <div class="who">
+      <span class="name">Target 2 <span class="tag">2R</span></span>
+      <span class="desc">Sell more into strength</span>
+    </div>
+    <div class="px"><b id="t2">—</b><span class="sub" id="t2Sub">per share</span></div>
+  </div>
+
+  <div class="lvl t3">
+    <div class="who">
+      <span class="name">Target 3 <span class="tag">3R</span></span>
+      <span class="desc">Final target — exit the rest</span>
+    </div>
+    <div class="px"><b id="t3">—</b><span class="sub" id="t3Sub">per share</span></div>
+  </div>
+
+  <div class="outcomes">
+    <div class="oc loss">
+      <span class="k">If stop loss is hit</span>
+      <b id="lossOut">—</b>
+      <span class="pct" id="lossPct"></span>
+    </div>
+    <div class="oc gain">
+      <span class="k">At Target 3</span>
+      <b id="gainOut">—</b>
+      <span class="pct" id="gainPct"></span>
+    </div>
+  </div>
+</section>
+
+<section class="calc" aria-labelledby="sec4">
+  <h2 id="sec4"><span class="num">4</span> How it is calculated</h2>
+  <div class="crow"><span>Usable capital <em>Total ÷ 2</em></span><b id="cUsable">—</b></div>
+  <div class="crow"><span>Risk budget <em>2% of usable</em></span><b id="cBudget">—</b></div>
+  <div class="crow"><span>Stop distance <em>1.5 × ATR</em></span><b id="cStopDist">—</b></div>
+  <div class="crow"><span>Stop loss <em>Entry − stop distance</em></span><b id="cSL">—</b></div>
+  <div class="crow"><span>Shares by risk <em>Risk budget ÷ stop distance</em></span><b id="cByRisk">—</b></div>
+  <div class="crow"><span>Shares by cash <em>Usable capital ÷ Entry</em></span><b id="cByCash">—</b></div>
+  <div class="crow"><span>Shares to buy <em>Smaller number, rounded down</em></span><b id="cShares">—</b></div>
+  <ul class="notes">
+    <li>Only half your total capital is used. The other half stays free as a buffer, so one trade never ties up all your money.</li>
+    <li>The risk budget is 2% of usable capital — about 1% of your total capital per trade.</li>
+    <li>ATR is how much the stock normally moves in a day. The stop loss sits 1.5 × ATR below entry, far enough to survive normal noise.</li>
+    <li>Shares are rounded down to a whole number. That is why the max loss at the stop can be slightly lower than the risk budget.</li>
+    <li>Targets are 1×, 2× and 3× the amount you risk per share — labelled 1R, 2R and 3R.</li>
+  </ul>
+</section>
+
+<footer>Educational tool only — not investment advice. Always check your own risk.</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const D = '—';
+const fmt = n => Number.isFinite(n)
+  ? n.toLocaleString(undefined, {maximumFractionDigits: 2})
+  : D;
+
+function calc(){
+  const T = parseFloat($('total').value);
+  const E = parseFloat($('entry').value);
+  const A = parseFloat($('atr').value);
+
+  const usable = T / 2;
+  const budget = usable * 0.02;
+  const stopDist = A * 1.5;
+  const sl = E - stopDist;
+
+  const ok = Number.isFinite(T) && Number.isFinite(E) && Number.isFinite(A) &&
+             T > 0 && E > 0 && A > 0 && sl > 0;
+
+  const byRisk = ok ? budget / stopDist : NaN;
+  const byCash = ok ? usable / E : NaN;
+  const q = ok ? Math.max(0, Math.floor(Math.min(byRisk, byCash) + 1e-9)) : 0;
+
+  const req = q * E;
+  const maxLoss = q * stopDist;
+  const gain3 = q * stopDist * 3;
+  const tradeable = ok && q >= 1;
+
+  // Big number
+  $('qty').textContent = ok ? fmt(q) : D;
+  $('exact').textContent = ok
+    ? `Risk permits ${fmt(byRisk)} shares · cash permits ${fmt(byCash)} shares`
+    : '';
+
+  // Stat chips
+  $('required').textContent = ok ? fmt(req) : D;
+  $('budget').textContent = ok ? fmt(budget) : D;
+  $('maxloss').textContent = ok ? (q >= 1 ? '−' + fmt(maxLoss) : fmt(maxLoss)) : D;
+  $('riskpct').textContent = ok ? fmt(q * stopDist / T * 100) + '%' : D;
+
+  // Exit ladder prices
+  $('e').textContent = ok ? fmt(E) : D;
+  $('sl').textContent = ok ? fmt(sl) : D;
+  $('t1').textContent = ok ? fmt(E + stopDist) : D;
+  $('t2').textContent = ok ? fmt(E + stopDist * 2) : D;
+  $('t3').textContent = ok ? fmt(E + stopDist * 3) : D;
+
+  // Exit ladder per-share change
+  $('slSub').textContent = ok ? '−' + fmt(stopDist) + ' per share' : 'per share';
+  $('t1Sub').textContent = ok ? '+' + fmt(stopDist) + ' per share' : 'per share';
+  $('t2Sub').textContent = ok ? '+' + fmt(stopDist * 2) + ' per share' : 'per share';
+  $('t3Sub').textContent = ok ? '+' + fmt(stopDist * 3) + ' per share' : 'per share';
+
+  // Outcome strip
+  $('lossOut').textContent = tradeable ? '−' + fmt(maxLoss) : D;
+  $('lossPct').textContent = tradeable ? fmt(maxLoss / T * 100) + '% of total capital' : '';
+  $('gainOut').textContent = tradeable ? '+' + fmt(gain3) : D;
+  $('gainPct').textContent = tradeable ? fmt(gain3 / T * 100) + '% of total capital' : '';
+
+  // Calculation rows
+  $('cUsable').textContent = ok ? fmt(usable) : D;
+  $('cBudget').textContent = ok ? fmt(budget) : D;
+  $('cStopDist').textContent = ok ? fmt(stopDist) : D;
+  $('cSL').textContent = ok ? fmt(sl) : D;
+  $('cByRisk').textContent = ok ? fmt(byRisk) : D;
+  $('cByCash').textContent = ok ? fmt(byCash) : D;
+  $('cShares').textContent = ok ? fmt(q) : D;
+
+  // Message
+  let text = '';
+  let warn = false;
+
+  if (!Number.isFinite(T) || !Number.isFinite(E) || !Number.isFinite(A) || T <= 0 || E <= 0 || A <= 0) {
+    text = 'Enter Total capital, Entry price and ATR above zero.';
+    warn = true;
+  } else if (sl <= 0) {
+    text = 'Stop loss is zero or below — the ATR is too large for this entry price. Lower ATR or raise entry.';
+    warn = true;
+  } else if (q < 1) {
+    text = byCash < byRisk
+      ? 'Usable capital cannot buy 1 share at this entry price.'
+      : 'Risk budget cannot cover 1 share. Raise total capital or lower ATR.';
+    warn = true;
+  } else if (byCash < byRisk) {
+    text = `Capped by usable capital — buy ${fmt(q)} ${q === 1 ? 'share' : 'shares'}.`;
+  }
+
+  $('msg').textContent = text;
+  $('msg').className = warn ? 'warn' : '';
+}
+
+function pop(){
+  const el = $('qty');
+  if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.animate(
+    [{transform: 'scale(.78)'}, {transform: 'scale(1.16)'}, {transform: 'scale(1)'}],
+    {duration: 360, easing: 'ease-out'}
+  );
+}
+
+function update(){
+  const before = $('qty').textContent;
+  calc();
+  if ($('qty').textContent !== before && $('qty').textContent !== D) pop();
+}
+
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', update));
+calc();
+</script>
+</body>
+</html>
